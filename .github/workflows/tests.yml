@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   generate-matrix:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
       go-version: ${{ steps.versions.outputs.go-version }}
@@ -42,7 +42,7 @@ jobs:
   # Checks that span the repository rather than one module.
   repository:
     needs: generate-matrix
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +51,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.generate-matrix.outputs.go-version }}
-          cache-dependency-path: "**/go.sum"
+          cache: false
 
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -77,7 +77,7 @@ jobs:
   tests:
     needs: generate-matrix
     if: needs.generate-matrix.outputs.matrix != '[]'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     strategy:
       fail-fast: false
       matrix:
@@ -90,7 +90,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.generate-matrix.outputs.go-version }}
-          cache-dependency-path: ${{ matrix.module }}/go.mod
+          cache: false
 
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -121,7 +121,7 @@ jobs:
   tests-result:
     if: always()
     needs: [generate-matrix, repository, tests]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     steps:
       - name: Check test results
         run: |

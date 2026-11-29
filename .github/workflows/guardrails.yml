@@ -26,7 +26,7 @@ defaults:
 jobs:
   audit:
     name: Guardrail audit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     timeout-minutes: 5
     steps:
       - name: Checkout

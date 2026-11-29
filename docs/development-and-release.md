@@ -111,6 +111,18 @@ release.
 
 ## Continuous integration
 
+Every workflow runs on Brian's self-hosted runners: `bdesktop` and
+`bdesktop-2` to `bdesktop-4`, four instances on one machine with the labels
+`self-hosted`, `Linux`, `X64`, and `arch`. The machine needs Docker with the
+compose plugin for the integration tests. Pull requests from forks run on
+it only after a maintainer approves the run (the repository requires
+approval for all external contributors), so review a fork's diff,
+especially `.github/`, `Makefile`s, and `scripts/`, before approving. While
+the machine is offline, jobs queue and required checks do not report. The
+runners keep Go's module and build caches on disk between jobs, so
+`actions/setup-go` runs with `cache: false`: saving those caches to the
+GitHub cache took longer than the jobs themselves.
+
 | Workflow | Runs on | Does |
 | --- | --- | --- |
 | `commitlint.yml` | pull requests | Lints commit messages and the PR title. **API compatibility** runs `scripts/api-check.sh` |
@@ -138,13 +150,8 @@ locally with `make api-check`, which compares committed work with
 
 ### Nightly verification
 
-`nightly.yml` runs the checks too slow for every pull request. Its jobs
-run on Brian's self-hosted runner (`bdesktop`, labels `self-hosted`,
-`Linux`, `X64`, `arch`), which needs Docker with the compose plugin for the
-integration tests. The workflow has no `pull_request` trigger, so code from
-a fork never reaches the runner, and the run is skipped outside
-`brian-nunez/bkit`.
-
+`nightly.yml` runs the checks too slow for every pull request. It has no
+`pull_request` trigger, and the run is skipped outside `brian-nunez/bkit`.
 
 | Job | Target | Does |
 | --- | --- | --- |
