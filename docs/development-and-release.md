@@ -138,7 +138,13 @@ locally with `make api-check`, which compares committed work with
 
 ### Nightly verification
 
-`nightly.yml` runs the checks too slow for every pull request:
+`nightly.yml` runs the checks too slow for every pull request. Its jobs
+run on Brian's self-hosted runner (`bdesktop`, labels `self-hosted`,
+`Linux`, `X64`, `arch`), which needs Docker with the compose plugin for the
+integration tests. The workflow has no `pull_request` trigger, so code from
+a fork never reaches the runner, and the run is skipped outside
+`brian-nunez/bkit`.
+
 
 | Job | Target | Does |
 | --- | --- | --- |

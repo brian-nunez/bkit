@@ -27,9 +27,13 @@ defaults:
   run:
     shell: bash
 
+# Every job runs on Brian's self-hosted runner. Only trusted events reach
+# it: no pull_request trigger, and forks skip the run because every job
+# needs versions.
 jobs:
   versions:
-    runs-on: ubuntu-latest
+    if: github.repository == 'brian-nunez/bkit'
+    runs-on: [self-hosted, Linux, X64, arch]
     outputs:
       go-version: ${{ steps.versions.outputs.go-version }}
     steps:
@@ -45,7 +49,7 @@ jobs:
   integration:
     name: Integration tests
     needs: versions
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -64,7 +68,7 @@ jobs:
     name: Active fuzzing
     if: github.event_name != 'push'
     needs: versions
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     timeout-minutes: 90
     steps:
       - name: Checkout
@@ -93,7 +97,7 @@ jobs:
     name: Mutation testing
     if: github.event_name != 'push'
     needs: versions
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     timeout-minutes: 90
     steps:
       - name: Checkout
@@ -118,7 +122,7 @@ jobs:
     name: Vulnerability scan
     if: github.event_name != 'push'
     needs: versions
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     timeout-minutes: 20
     steps:
       - name: Checkout
