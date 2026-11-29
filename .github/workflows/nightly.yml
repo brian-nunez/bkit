@@ -59,7 +59,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.versions.outputs.go-version }}
-          cache-dependency-path: "**/go.sum"
+          cache: false
 
       - name: Run integration tests
         run: make --no-print-directory test-integration
@@ -78,7 +78,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.versions.outputs.go-version }}
-          cache-dependency-path: "**/go.sum"
+          cache: false
 
       - name: Fuzz every target
         env:
@@ -107,7 +107,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.versions.outputs.go-version }}
-          cache-dependency-path: "**/go.sum"
+          cache: false
 
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -132,7 +132,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.versions.outputs.go-version }}
-          cache-dependency-path: "**/go.sum"
+          cache: false
 
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

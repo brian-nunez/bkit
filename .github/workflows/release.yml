@@ -29,7 +29,7 @@ defaults:
 
 jobs:
   packages-to-release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     outputs:
       packages: ${{ steps.find-packages.outputs.packages }}
       go-version: ${{ steps.versions.outputs.go-version }}
@@ -90,7 +90,7 @@ jobs:
   release:
     needs: packages-to-release
     if: needs.packages-to-release.outputs.packages != '[]'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     env:
       GOWORK: "off"
     strategy:

@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   generate-matrix:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
       go-version: ${{ steps.versions.outputs.go-version }}
@@ -40,7 +40,7 @@ jobs:
 
   golangci:
     needs: generate-matrix
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +53,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: ${{ needs.generate-matrix.outputs.go-version }}
-          cache-dependency-path: ${{ matrix.module }}/go.mod
+          cache: false
 
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -69,11 +69,13 @@ jobs:
           GOWORK: "off"
         run: '"$GITHUB_WORKSPACE/scripts/tools.sh" golangci-lint fmt --config "$GITHUB_WORKSPACE/.golangci.yml" --diff'
 
+      # Several runner instances share one machine and one /tmp, where
+      # golangci-lint takes a lock that fails every concurrent run.
       - name: Run golangci-lint
         working-directory: ${{ matrix.module }}
         env:
           GOWORK: "off"
-        run: '"$GITHUB_WORKSPACE/scripts/tools.sh" golangci-lint run --config "$GITHUB_WORKSPACE/.golangci.yml" --timeout=3m ./...'
+        run: '"$GITHUB_WORKSPACE/scripts/tools.sh" golangci-lint run --config "$GITHUB_WORKSPACE/.golangci.yml" --timeout=3m --allow-parallel-runners ./...'
 
       - name: Run go vet
         working-directory: ${{ matrix.module }}
@@ -85,7 +87,7 @@ jobs:
   lint-result:
     if: always()
     needs: [generate-matrix, golangci]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, arch]
     steps:
       - name: Check lint results
         run: |
